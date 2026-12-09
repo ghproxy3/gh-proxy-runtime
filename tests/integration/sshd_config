@@ -1,0 +1,20 @@
+# Test endpoint with the same restrictions the gateway endpoint uses.
+Port 2222
+HostKey /etc/ssh/ghp/host_ed25519
+AuthorizedKeysFile /etc/ssh/ghp/authorized_keys
+StrictModes no
+AllowUsers ghp-tunnel
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+AllowTcpForwarding remote
+GatewayPorts no
+PermitListen 127.0.0.1:24400 127.0.0.1:24401 127.0.0.1:24402 127.0.0.1:24407
+PermitOpen none
+AllowAgentForwarding no
+X11Forwarding no
+PermitTTY no
+MaxSessions 0
+ForceCommand /usr/sbin/nologin
+LogLevel VERBOSE

@@ -1,0 +1,9 @@
+{
+  "name": "gh-proxy-runtime",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "overrideCommand": false,
+  "postStartCommand": "/usr/local/bin/ghp-runtime ensure"
+}
