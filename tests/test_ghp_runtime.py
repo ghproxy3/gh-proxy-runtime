@@ -142,6 +142,8 @@ class FilesAndCommandsTests(unittest.TestCase):
         self.assertIn("ghp-tunnel@94.101.185.175", t1)
         self.assertIn("StrictHostKeyChecking=yes", t1)
         self.assertIn("ExitOnForwardFailure=yes", t1)
+        # Dead tunnels must be noticed within about 15 s so the endpoint frees the port soon.
+        self.assertIn("ServerAliveInterval=5", t1)
         self.assertIn("127.0.0.1:24407:127.0.0.1:10801", processes["control"][0])
 
 
@@ -165,8 +167,8 @@ class SupervisorTests(unittest.TestCase):
         self.clock.now += 3
         self.sup.step()
         self.assertIsNone(t0.popen)
-        self.assertEqual(t0.backoff, 10)
-        self.clock.now += 9
+        self.assertEqual(t0.backoff, 4)
+        self.clock.now += 3
         self.sup.step()
         self.assertIsNone(t0.popen)
         self.clock.now += 2
@@ -176,7 +178,8 @@ class SupervisorTests(unittest.TestCase):
 
     def test_stable_run_resets_backoff(self):
         self.assertEqual(rt.next_backoff(40, 120), rt.BACKOFF_MIN)
-        self.assertEqual(rt.next_backoff(40, 1), 60)
+        self.assertEqual(rt.next_backoff(40, 1), rt.BACKOFF_MAX)
+        self.assertEqual(rt.next_backoff(rt.BACKOFF_MIN, 1), 4)
 
     def test_requested_restart_is_immediate(self):
         self.sup.step()

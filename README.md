@@ -57,9 +57,10 @@ endpoint lets each key bind only its own block (`permitlisten`).
 | `t0`…`t6` | One `ssh -N -R 127.0.0.1:<port>:127.0.0.1:10800` per data port |
 | `control` | `ssh -N -R 127.0.0.1:<control port>:127.0.0.1:10801` |
 
-The supervisor restarts any process that exits: after 5 s, doubling to 60 s
-while it keeps failing, back to 5 s once it has run for a minute. SSH uses
-strict host key checking, `ExitOnForwardFailure` and 15 s keepalives.
+The supervisor restarts any process that exits: after 2 s, doubling to 15 s
+while it keeps failing, back to 2 s once it has run for 30 s. SSH uses strict
+host key checking, `ExitOnForwardFailure`, a 10 s connect timeout and 5 s
+keepalives, so a dead tunnel is noticed in about 15 s.
 
 Keys and configs are written to `/tmp/ghp-runtime/` (directory `0700`, files
 `0600`). Secret values never appear in logs or in `check-config` output.

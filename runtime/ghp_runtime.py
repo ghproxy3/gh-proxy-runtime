@@ -42,7 +42,9 @@ CONTROL_PORT = 10801
 MAX_DATA_PORTS = 7
 DEFAULT_USER = "ghp-tunnel"
 WAIT_SECONDS = 30
-BACKOFF_MIN, BACKOFF_MAX, STABLE_SECONDS = 5, 60, 60
+# A reconnect is one TCP and SSH handshake to our own endpoint, so a short backoff costs little, while a long one
+# keeps a tunnel down on a lossy path where connections often die within a minute.
+BACKOFF_MIN, BACKOFF_MAX, STABLE_SECONDS = 2, 15, 30
 
 REQUIRED = ("GHP_TUNNEL_ENDPOINT", "GHP_TUNNEL_PORTS", "GHP_TUNNEL_CONTROL_PORT",
             "GHP_TUNNEL_KEY", "GHP_TUNNEL_KNOWN_HOSTS", "GHP_TUNNEL_ID")
@@ -199,7 +201,7 @@ def ssh_command(config, remote_port, local_port, state_dir=STATE_DIR):
     return [SSH_BIN, "-N", "-T", "-p", str(config.ssh_port), "-i", str(state_dir / "key"),
             "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes", "-o", "StrictHostKeyChecking=yes",
             "-o", f"UserKnownHostsFile={state_dir / 'known_hosts'}", "-o", "ExitOnForwardFailure=yes",
-            "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-o", "ConnectTimeout=20",
+            "-o", "ServerAliveInterval=5", "-o", "ServerAliveCountMax=3", "-o", "ConnectTimeout=10",
             "-o", "LogLevel=ERROR",
             "-R", f"127.0.0.1:{remote_port}:127.0.0.1:{local_port}", f"{config.user}@{config.host}"]
 
